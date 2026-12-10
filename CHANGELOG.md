@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-dev.10 (unreleased)
+## 1.0.0-dev.10
 
 - **Runs on X11 desktops.** The app used to stop with "CorridorKey needs Wayland" in an X11 session (such as Linux
   Mint's default). It now starts there in SDR, and a notice at the top says HDR clips are shown in SDR, until you
