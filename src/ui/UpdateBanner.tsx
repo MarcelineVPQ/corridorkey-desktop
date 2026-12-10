@@ -30,7 +30,7 @@ export function UpdateBanner({ update: u, restartWait }: { update: UpdateState; 
   if (failed) {
     if (closed === failed) return null;
     return (
-      <section className="notice error update-banner" role="alert" aria-label="App update">
+      <section className="notice error pinned-banner" role="alert" aria-label="App update">
         <p>{failed}</p>
         <div className="btn-row">
           <button type="button" className="btn small" onClick={() => setClosed(failed)}>
@@ -55,7 +55,7 @@ export function UpdateBanner({ update: u, restartWait }: { update: UpdateState; 
   if (u.status === "downloading") {
     const pct = Math.floor((u.progress ?? 0) * 100);
     return (
-      <section className="notice update-banner" aria-label="App update">
+      <section className="notice pinned-banner" aria-label="App update">
         {/* the sentence is announced once; the bar's value isn't re-read at every step */}
         <p role="status">Downloading {version}…</p>
         <div className="update-progress">
@@ -69,7 +69,7 @@ export function UpdateBanner({ update: u, restartWait }: { update: UpdateState; 
 
   if (u.status === "ready")
     return (
-      <section className="notice update-banner" aria-label="App update">
+      <section className="notice pinned-banner" aria-label="App update">
         <p role="status">{updateReadyText(u.latest)}.</p>
         {restartWait && (
           <p id={waitId} className="hint-text">
@@ -94,7 +94,7 @@ export function UpdateBanner({ update: u, restartWait }: { update: UpdateState; 
 
   // offered
   return (
-    <section className="notice update-banner" aria-label="App update">
+    <section className="notice pinned-banner" aria-label="App update">
       <p role="status">{updateAvailableText(u.latest, u.size)}.</p>
       <div className="btn-row">
         <button type="button" className="btn small primary" onClick={() => void window.ck.installUpdate()}>

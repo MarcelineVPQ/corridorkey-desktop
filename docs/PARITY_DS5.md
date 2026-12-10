@@ -31,7 +31,7 @@ Counts: **same 37 · partial 18 · missing 30 · n.a. 12** (97 rows).
 | 18 | Default and minimum window size | `index.ts` `createWindow` (1100×760, min 820×560) | same | CK 1240×820, min 900×600 | — |
 | 19 | AppImage mount held until all processes exit | `electron/main/appImageQuit.ts` | same | — | — |
 | 20 | Session locked down (permissions denied, navigation and new windows blocked) | `index.ts` `lockDownSession`, `permissions.ts` | same | — | — |
-| 21 | Wayland fractional scaling switches | `index.ts` `applyLinuxWorkarounds` | same | — | — |
+| 21 | Wayland fractional scaling switches | `linuxDisplay.ts` `sessionSwitches` (Wayland; X11 runs SDR) | same | — | — |
 | 22 | Windows desktop shortcut | tray "Create desktop shortcut" (`integration.ts`) | same | CK's installer creates it (`nsis.createDesktopShortcut`) | — |
 | 23 | Install update at quit / next start | `updater.installOnQuit` | same | CK installs beside the AppImage at download; next start runs it | — |
 | 24 | Windows: "now installed" notice after moving from the portable exe; Temp leftovers pruned | `windowsInstall.ts`, `portableTemp.ts` | n.a. | CK never shipped a portable exe | — |

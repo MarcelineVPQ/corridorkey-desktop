@@ -4,6 +4,9 @@ import type { TrtSize } from "./trt";
 // Types shared by the main process, the preload and the page. The engine's
 // own messages are in docs/ENGINE_PROTOCOL.md; these are the app's view of them.
 
+// The Linux display session the window runs in (electron/main/linuxDisplay.ts): Wayland shows HDR, X11 is SDR.
+export type LinuxSession = "wayland" | "x11";
+
 export type OutputName = "alpha" | "fg" | "checker" | "cutout";
 export const OUTPUT_NAMES: OutputName[] = ["alpha", "fg", "checker", "cutout"];
 
@@ -623,7 +626,8 @@ export interface AppState {
   restartWait: string | null;
   // this system's file names, for the Engine page's hints (electron/main/platform.ts)
   // and the home folder, shown as ~ in shortened paths (src/ui/paths.ts)
-  system: { engineBin: string; ortLib: string; platform: string; home: string };
+  // and the Linux display session (null off Linux; "x11": SDR, src/ui/SdrNotice.tsx says so)
+  system: { engineBin: string; ortLib: string; platform: string; home: string; display: LinuxSession | null };
   // the Console's session (electron/main/console; its output blocks come on their own channel: onConsoleBlocks)
   console: ConsoleSession;
 }

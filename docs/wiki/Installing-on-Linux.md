@@ -11,6 +11,9 @@ comes inside it, and the first start downloads the rest.
   processor.
 - A recent NVIDIA driver. The GPU runtime the app downloads is CUDA 13, which needs driver 580 or newer
   ([docs/ENGINE_RUST.md](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/docs/ENGINE_RUST.md#build-and-run)).
+- A Wayland or an X11 desktop session. On Wayland (Plasma, GNOME) HDR clips show as HDR. In an X11 session the app
+  runs in SDR and says so once at the top of the window; keying and the files it writes are the same. Log in to a
+  Wayland session when you want to see HDR.
 - ffmpeg (the app helps you install it, below).
 - Disk space for the GPU runtime and the models (the sizes are in the engineering notes'
   [Install size](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/ENGINEERING.md#install-size) and

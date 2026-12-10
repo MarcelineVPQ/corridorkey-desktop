@@ -266,4 +266,5 @@ in one go and says how to fix each problem.
 | Drive not available for the cache folder: `<folder>` | The cache folder you chose is on a drive that isn't connected. The app uses the default folder for now, moves and deletes nothing, and goes back to your choice when the drive is there at the next start. **App settings → Storage** has **Use the default folder from now on**. |
 | The log couldn't be saved: `<reason>` | The results folder couldn't take the log file. **Copy log** still works. |
 | Not while the queue or the download runs | Storage items can't be removed while they're in use. |
+| This is an X11 session, so HDR clips are shown in SDR | The desktop session is X11, which has no HDR. Keying and the files it writes are the same. For HDR, log in to a Wayland session (Plasma, GNOME). **Got it** hides the notice on this computer. Before 1.0.0-dev.10 the app refused to start in X11 ("CorridorKey needs Wayland"). |
 | An update refused | See [Updates and channels](Updates-and-Channels). The app shows why as it is and installs nothing. |

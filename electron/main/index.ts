@@ -14,6 +14,7 @@ import { expandPaths, frameDirLinearFor, frameFiles, probeClip, probeImage, prob
 import { clearJobTemps, Queue } from "./queue";
 import { applyModelSet, checkRustEngine, loadSettings, saveSettings } from "./settings";
 import { chosenFirst, effectivePath, findCli, findEngineFiles, findTrtBuilder, isInsideApp, modelSetVersion, windowTitle } from "./engineFind";
+import { linuxSession, sessionSwitches } from "./linuxDisplay";
 import { addToPathList, APP_DIR, appDirs, engineBinName, isMac, isWin, MODELS_DIR, ortLibrary, PLATFORM } from "./platform";
 import { HOMEBREW_DIRS, checkFfmpeg, ffmpegState, installFfmpeg, planFor, readOsRelease, wingetFfmpegDirs } from "./ffmpeg";
 import { PROGRESS_EVERY_MS } from "./updateFlow";
@@ -101,22 +102,11 @@ const devServerUrl = process.env.ELECTRON_RENDERER_URL;
 const APP_PAGE_URL = devServerUrl ?? pathToFileURL(join(here, "../renderer/index.html")).href;
 const MEDIA_SCHEME = "ck-media";
 
-// Must run before app ready. Linux: Wayland only, because the app must show
-// HDR (Marcy 2026-10-21: Wayland only, because the app must support HDR
-// without exception); there is no X11/XWayland fallback. Forcing X11 had also
-// crash-looped the GPU process on her RTX 5080 (exit 139). HDR: render in
-// scRGB (linear, 1.0 = 80 nits), the DS5 app's measured path: KWin 6.6's color
-// manager has no "srgb" transfer function, which Chromium's default asks for;
-// scRGB (ext_linear + windows_scrgb) is the one that reaches the display.
-export const WAYLAND_REQUIRED = PLATFORM === "linux" && !process.env.WAYLAND_DISPLAY;
-function applyLinuxWorkarounds(): void {
-  if (PLATFORM !== "linux") return;
-  app.commandLine.appendSwitch("ozone-platform", "wayland");
-  app.commandLine.appendSwitch("force-color-profile", "scrgb-linear");
-  // Follow the desktop's (fractional) display scale.
-  app.commandLine.appendSwitch("enable-features", "WaylandFractionalScaleV1,WaylandPerSurfaceScale");
-}
-applyLinuxWorkarounds();
+// Must run before app ready. Linux: Wayland renders HDR in scRGB, an X11 session runs on X11 in SDR (linuxDisplay.ts;
+// issue #1, Marcy 2026-12-10). X11 is never forced inside a Wayland session.
+const LINUX_SESSION = linuxSession(PLATFORM, process.env);
+// loop: NOT-WORTH — at most three switches, once at start
+for (const [name, value] of sessionSwitches(LINUX_SESSION)) app.commandLine.appendSwitch(name, value);
 protocol.registerSchemesAsPrivileged([{ scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: false } }]);
 
 const settingsFile = join(app.getPath("userData"), "settings.json");
@@ -672,7 +662,7 @@ function state(): AppState {
     desktopPalette,
     update: updater.state,
     restartWait: restartRefusal(busyState()),
-    system: { engineBin: engineBinName(), ortLib: ortLibrary().display, platform: PLATFORM, home: homedir() },
+    system: { engineBin: engineBinName(), ortLib: ortLibrary().display, platform: PLATFORM, home: homedir(), display: LINUX_SESSION },
     console: appConsole.session(),
   };
 }
@@ -1538,14 +1528,6 @@ app.on("second-instance", () => {
 
 app.whenReady().then(() => {
   if (!primary) return;
-  if (WAYLAND_REQUIRED) {
-    dialog.showErrorBox(
-      "CorridorKey needs Wayland",
-      "CorridorKey Desktop runs only in a Wayland session, so HDR footage and results can be shown as HDR. Log in to a Wayland session (Plasma, GNOME) and start it again.",
-    );
-    app.quit();
-    return;
-  }
   void recheckFfmpeg();
   // the Console's elevation ends when the screen locks or the computer sleeps (not on the window's blur where the lock
   // can be read: Alt+Tab to Nuke and back is the look-dev loop sudo exists for); powerMonitor works only once the app is

@@ -24,6 +24,7 @@ import { TrtBox } from "../../src/ui/setup/SetupParts";
 import { App } from "../../src/ui/App";
 import { dots, tasksOf } from "../../src/shared/tasks";
 import { UpdateBanner } from "../../src/ui/UpdateBanner";
+import { SdrNotice } from "../../src/ui/SdrNotice";
 import { AMD_UNTESTED, TRT_MODEL_SET_NOTE, UPDATE_PAGE_BACK_TO_STABLE } from "../../src/shared/texts";
 import type { AppState, UpdateState } from "../../src/shared/types";
 import { Cpu } from "lucide-react";
@@ -891,5 +892,23 @@ describe("the whole engine log (backlog row 192)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Save log/ }));
     await act(async () => {});
     expect(screen.queryByText(/^Saved:/)).toBeNull();
+  });
+});
+
+describe("the X11 session's notice (issue #1)", () => {
+  it("X11: says HDR shows as SDR and how to get it; Got it hides it, remembered", () => {
+    const { unmount } = render(<SdrNotice display="x11" />);
+    expect(screen.getByRole("region", { name: "Display" }).textContent).toContain("HDR clips are shown in SDR");
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("region", { name: "Display" })).toBeNull();
+    unmount();
+    render(<SdrNotice display="x11" />);
+    expect(screen.queryByRole("region", { name: "Display" })).toBeNull();
+  });
+  it("Wayland and other systems: nothing", () => {
+    const { rerender } = render(<SdrNotice display="wayland" />);
+    expect(screen.queryByRole("region", { name: "Display" })).toBeNull();
+    rerender(<SdrNotice display={null} />);
+    expect(screen.queryByRole("region", { name: "Display" })).toBeNull();
   });
 });

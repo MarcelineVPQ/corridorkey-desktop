@@ -174,7 +174,7 @@ export const appState = (over: Partial<AppState> = {}): AppState => ({
   desktopPalette: null,
   update: updateState(),
   restartWait: null,
-  system: { engineBin: "corridorkey-engine", ortLib: "libonnxruntime.so", platform: "linux", home: "/home/user" },
+  system: { engineBin: "corridorkey-engine", ortLib: "libonnxruntime.so", platform: "linux", home: "/home/user", display: "wayland" },
   console: { cwd: "/home/user", elevatedUntil: null, running: null, cliFound: true, servers: [], droppedFolders: [] },
   ...over,
 });

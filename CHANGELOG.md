@@ -2,6 +2,10 @@
 
 ## 1.0.0-dev.10 (unreleased)
 
+- **Runs on X11 desktops.** The app used to stop with "CorridorKey needs Wayland" in an X11 session (such as Linux
+  Mint's default). It now starts there in SDR, and a notice at the top says HDR clips are shown in SDR, until you
+  press **Got it**. Keying and the files it writes are the same. Wayland still shows HDR
+  ([#1](https://github.com/MarcelineVPQ/corridorkey-desktop/issues/1)).
 - **Security: Electron 45.1.0 → 45.2.1.** Fixes CVE-2026-115570: Electron did not block the compromised eMudhra
   intermediate CA certificates (fixed in 45.0.0-beta.6, 44.9.1 and 43.8.1).
 

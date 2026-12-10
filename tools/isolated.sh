@@ -2,7 +2,7 @@
 # Run one isolated copy of the built app for checks and screenshots (rule 12):
 # never your screen, your D-Bus, your keyring or your settings.
 #
-#   tools/isolated.sh --state DIR [--port P] [--size 1400x900] [--env K=V]... [--packaged DIR]
+#   tools/isolated.sh --state DIR [--port P] [--size 1400x900] [--env K=V]... [--packaged DIR] [--x11]
 #
 # --packaged DIR runs a packaged build (electron-builder's linux-unpacked folder) instead of the dev
 # build in out/, so what ships inside the app (resources/engine/…) is what runs.
@@ -16,13 +16,14 @@
 #   - a fresh XDG_RUNTIME_DIR (mode 700) and a private D-Bus session bus with
 #     no services to start (no portals, kwalletd/ksecretd, at-spi).
 #   - --password-store=basic: Chromium never looks for a keyring.
-#   - its own headless Wayland compositor (kwin_wayland --virtual), the same
-#     native-Wayland path the app requires (no X11: HDR, Marcy 2026-10-21).
+#   - its own headless Wayland compositor (kwin_wayland --virtual), the app's HDR path (Wayland, scRGB).
+#   - --x11: an X11 session instead (issue #1): KWin starts its own Xwayland and the app gets only DISPLAY (no
+#     WAYLAND_DISPLAY), so it takes its X11 path (SDR, electron/main/linuxDisplay.ts) as on an X11 desktop.
 #   - memory-capped (systemd-run scope, MemoryMax=4G, or --mem SIZE: running jobs needs the engine's 5-6 GB too, so a
 #     keying test needs about 14G; started from your session, outside env -i).
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
-STATE="" PORT="" SIZE="1400x900" ENVS=() PACKAGED="" MEM="4G"
+STATE="" PORT="" SIZE="1400x900" ENVS=() PACKAGED="" MEM="4G" X11=""
 # loop: NOT-WORTH — the command line
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -32,6 +33,7 @@ while [ $# -gt 0 ]; do
     --mem) MEM="$2"; shift 2 ;;
     --env) ENVS+=("$2"); shift 2 ;;
     --packaged) PACKAGED="$(cd "$2" && pwd)"; shift 2 ;;
+    --x11) X11=1; shift ;;
     *) echo "isolated.sh: unknown argument $1" >&2; exit 2 ;;
   esac
 done
@@ -65,7 +67,7 @@ CONF
 W="${SIZE%x*}" H="${SIZE#*x}"
 cat > "$STATE/iso/run-app.sh" <<RUN
 #!/bin/sh
-export WAYLAND_DISPLAY=ck-wl-$PORT
+$(if [ -n "$X11" ]; then echo "unset WAYLAND_DISPLAY; export XDG_SESSION_TYPE=x11"; else echo "export WAYLAND_DISPLAY=ck-wl-$PORT"; fi)
 exec $(if [ -n "$PACKAGED" ]; then echo "\"$PACKAGED/corridorkey-desktop\""; else echo "\"$APP/node_modules/electron/dist/electron\""; fi) --no-sandbox --password-store=basic --remote-debugging-port=$PORT $([ -n "$PACKAGED" ] || echo "\"$APP\"")
 RUN
 chmod +x "$STATE/iso/run-app.sh"
@@ -77,7 +79,7 @@ systemd-run --user --scope --quiet --collect --unit="$UNIT" ${CK_SLICE:+--slice=
   XDG_RUNTIME_DIR="$RUN" XDG_CONFIG_HOME="$STATE/home/.config" XDG_CACHE_HOME="$STATE/home/.cache" XDG_DATA_HOME="$STATE/home/.local/share" \
   XDG_SESSION_TYPE=wayland GTK_USE_PORTAL=0 NO_AT_BRIDGE=1 GSETTINGS_BACKEND=memory GIO_USE_VFS=local "${ENVS[@]}" \
   dbus-run-session --config-file="$STATE/iso/session.conf" -- \
-  kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --socket "ck-wl-$PORT" --width "$W" --height "$H" \
+  kwin_wayland --virtual ${X11:+--xwayland} --no-lockscreen --no-global-shortcuts --socket "ck-wl-$PORT" --width "$W" --height "$H" \
   --exit-with-session="$STATE/iso/run-app.sh" >"$STATE/app.log" 2>&1 &
 # loop: SERIAL-REQUIRED — waits for the app's scope [bounded: the app's quit (tools/drive.mjs closes it), or a stop]
 wait $!

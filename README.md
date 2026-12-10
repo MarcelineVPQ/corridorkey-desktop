@@ -42,6 +42,8 @@ The wiki walks through it: [Your first key](https://github.com/MarcelineVPQ/corr
 
 - **Linux or Windows 10/11 (x64) with an NVIDIA graphics card**, RTX 20-series or newer with 8 GB or more. It runs
   down to an 8 GB RTX 2070 SUPER; the more memory, the larger the temporal window it picks.
+- **On Linux, a Wayland or X11 session.** HDR clips show as HDR only on Wayland; in an X11 session they show in SDR.
+  Keying and the files it writes are the same in both.
 - **AMD cards on Linux** from 1.0.0-dev.4. **AMD support is new and not yet tested on a real AMD card: we're testing it
   ourselves next. If it doesn't work on your card, please tell us on
   [GitHub issues](https://github.com/MarcelineVPQ/corridorkey-desktop/issues).**
