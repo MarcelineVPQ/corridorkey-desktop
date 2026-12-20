@@ -19,7 +19,7 @@ MODELS=$1 CLIP=$2 CK2=$3
 WORK=${4:-$HOME/.cache/claude-scratch/corridorkey-rust/e2e-scale}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 BIN=${CK_ENGINE_BIN:-${CARGO_TARGET_DIR:-$HERE/engine-rs/target}/release/corridorkey-engine}
-MEMRUN=${CK_MEMRUN:-$HOME/.cache/claude-scratch/tools/memrun.sh}
+MEMRUN=${CK_MEMRUN:-$HOME/projects/tools-claude/scratch-tools/memrun.sh}
 [ -x "$MEMRUN" ] || { echo "no memory guard: set CK_MEMRUN to a memrun.sh-style wrapper" >&2; exit 2; }
 rm -rf "$WORK/out" "$WORK/ref" "$WORK/tmp" && mkdir -p "$WORK/in" "$WORK/out" "$WORK/ref" "$WORK/tmp"
 ffmpeg -v error -y -framerate 24 -i "$CLIP/rgb/%05d.png" -c:v libx264 -pix_fmt yuv420p -crf 16 \

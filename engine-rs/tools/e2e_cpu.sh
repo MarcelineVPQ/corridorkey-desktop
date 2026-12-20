@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end check of corridorkey-engine on ONNX Runtime's CPU provider at tiny size (no GPU), memory-capped
 # by a guard that stops the engine itself before the kernel would (CK_MEMRUN: `memrun.sh <GB> <cmd...>`;
-# Marcy's machine: ~/.cache/claude-scratch/tools/memrun.sh).
+# Marcy's machine: ~/projects/tools-claude/scratch-tools/memrun.sh).
 #
 #   engine-rs/tools/e2e_cpu.sh MODELS_DIR CLIP_DIR REF_NPZ [WORK_DIR]
 #
@@ -37,7 +37,7 @@ job() { # id input options-json
   echo '{"cmd":"quit"}'
 } > "$WORK/requests.jsonl"
 
-MEMRUN=${CK_MEMRUN:-$HOME/.cache/claude-scratch/tools/memrun.sh}
+MEMRUN=${CK_MEMRUN:-$HOME/projects/tools-claude/scratch-tools/memrun.sh}
 [ -x "$MEMRUN" ] || { echo "no memory guard: set CK_MEMRUN to a memrun.sh-style wrapper" >&2; exit 2; }
 # the redirections happen inside the guarded command (a background job's own stdin is /dev/null)
 "$MEMRUN" 8 bash -c 'exec env CUDA_VISIBLE_DEVICES= /usr/bin/time -v -o "$1/time.txt" "$2" --models "$3" --device cpu < "$1/requests.jsonl" > "$1/replies.jsonl" 2> "$1/stderr.log"' \

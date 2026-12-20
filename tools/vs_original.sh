@@ -57,7 +57,7 @@
 #
 # GPU (rule 11): refuses while Marcy's Sonata runs (pgrep -fai 'mount_sonata|Sonata.AppImage') and holds
 # ~/.cache/claude-scratch/gpu.lock for every GPU step; engine_bench also pauses between clips while another process
-# holds graphics memory. Memory: every step runs under ~/.cache/claude-scratch/tools/memrun.sh in claude-work.slice
+# holds graphics memory. Memory: every step runs under ~/projects/tools-claude/scratch-tools/memrun.sh in claude-work.slice
 # and, when heavy, ~/.cache/claude-scratch/heavy.lock (one heavy job at a time).
 set -euo pipefail
 

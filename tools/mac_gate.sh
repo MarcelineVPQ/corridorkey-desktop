@@ -46,7 +46,7 @@
 #   --dry-run            print every step and command; no SSH, no GPU, nothing written
 #
 # Memory on this PC: the reference keying, comparisons and the local engine build run inside claude-work.slice under
-# ~/.cache/claude-scratch/tools/memrun.sh (when present) and ~/.cache/claude-scratch/heavy.lock.
+# ~/projects/tools-claude/scratch-tools/memrun.sh (when present) and ~/.cache/claude-scratch/heavy.lock.
 set -euo pipefail
 
 HOST="" PROVIDER=cpu PRECISION=fp16 WINDOW="" LOW_VRAM=true COREML_UNITS=cpu-gpu FRAMES="" CLIPS="" REF="" OUT="" STALL="" MAX_HOURS=24

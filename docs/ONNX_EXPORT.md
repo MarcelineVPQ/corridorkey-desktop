@@ -3,7 +3,7 @@
 Scripts: `engine-rs/export/` (they load the model code and weights from the CorridorKey2.0 clone, `CK2_REPO`, default `~/projects/CorridorKey2.0`). Scratch (ONNX files, clips, results):
 `CK_ONNX_SCRATCH`, default `~/.cache/claude-scratch/corridorkey-onnx/`. The scripts' other paths are variables too:
 `CK_ONNX_VENV` (the Python environment `run.sh` activates, default `<scratch>/venv`), `CK_MEMRUN` (the memory-capped
-runner, default `~/.cache/claude-scratch/tools/memrun.sh`), `CK_HEAVY_LOCK` (`coreml/build_coreml_models.sh`'s
+runner, default `~/projects/tools-claude/scratch-tools/memrun.sh`), `CK_HEAVY_LOCK` (`coreml/build_coreml_models.sh`'s
 one-heavy-job lock, default `~/.cache/claude-scratch/heavy.lock`) and `PY` (its Python). The engine is decided: **Rust + ONNX Runtime**
 (the Electron app's `engine-rs`). This document is the single source of truth for the model files
 the engine loads: names, opsets, precisions, inputs/outputs, and the host-side steps around them.
@@ -661,7 +661,7 @@ engine-rs/export/coreml/build_coreml_models.sh PROD OUT 1152x1280 cradio:4 moge:
 engine-rs/export/run.sh 14G trt_netparity.py test REF.npz --models OUT --prec tensorrt-fp16 --ep ctx --cache DIR  # GPU, CK_TRT_BUILD=ck-trt-build
 ```
 
-`run.sh` goes through `~/.cache/claude-scratch/tools/memrun.sh`, which stops a run itself at 90%
+`run.sh` goes through `~/projects/tools-claude/scratch-tools/memrun.sh`, which stops a run itself at 90%
 of its limit. `gpu_guard.py` refuses to start, or stops within 2 s, if Sonata runs or another
 process holds > 1 GiB VRAM. It also stops the run if the process reaches 12 GiB of VRAM (exit 76).
 ORT `gpu_mem_limit` is split per session (sum 11 GiB).

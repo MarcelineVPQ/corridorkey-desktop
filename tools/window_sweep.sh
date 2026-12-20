@@ -29,7 +29,7 @@
 #   --dry-run            print the commands; run nothing
 #
 # GPU (rule 11): refuses while Marcy's Sonata runs and holds ~/.cache/claude-scratch/gpu.lock for each keying.
-# Memory: every step under ~/.cache/claude-scratch/tools/memrun.sh in claude-work.slice; keying and the metric also
+# Memory: every step under ~/projects/tools-claude/scratch-tools/memrun.sh in claude-work.slice; keying and the metric also
 # take ~/.cache/claude-scratch/heavy.lock (one heavy job at a time).
 set -euo pipefail
 
